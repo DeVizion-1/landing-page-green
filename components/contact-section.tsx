@@ -13,6 +13,34 @@ const fieldClass =
 
 export function ContactSection() {
   const [submitted, setSubmitted] = useState(false)
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
+
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    setLoading(true)
+    setError('')
+    const form = e.currentTarget
+    const data = {
+      name: (form.elements.namedItem('name') as HTMLInputElement).value,
+      website: (form.elements.namedItem('website') as HTMLInputElement).value,
+      email: (form.elements.namedItem('email') as HTMLInputElement).value,
+      message: (form.elements.namedItem('message') as HTMLTextAreaElement).value,
+    }
+    try {
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      })
+      if (!res.ok) throw new Error('Failed')
+      setSubmitted(true)
+    } catch {
+      setError('Something went wrong. Please try again or email us directly.')
+    } finally {
+      setLoading(false)
+    }
+  }
 
   return (
     <section
@@ -54,13 +82,7 @@ export function ContactSection() {
                 </p>
               </div>
             ) : (
-              <form
-                onSubmit={(event) => {
-                  event.preventDefault()
-                  setSubmitted(true)
-                }}
-                className="flex flex-col gap-5"
-              >
+              <form onSubmit={handleSubmit} className="flex flex-col gap-5">
                 <div className="flex flex-col gap-2">
                   <Label htmlFor="name" className="text-slate-700">
                     Name
@@ -128,10 +150,15 @@ export function ContactSection() {
 
                 <button
                   type="submit"
-                  className="inline-flex h-13 w-full items-center justify-center rounded-lg bg-brand px-6 text-base font-semibold text-slate-900 transition-colors hover:bg-brand-strong focus-visible:ring-2 focus-visible:ring-brand-ink focus-visible:ring-offset-2 focus-visible:outline-none"
+                  disabled={loading}
+                  className="inline-flex h-13 w-full items-center justify-center rounded-lg bg-brand px-6 text-base font-semibold text-slate-900 transition-colors hover:bg-brand-strong focus-visible:ring-2 focus-visible:ring-brand-ink focus-visible:ring-offset-2 focus-visible:outline-none disabled:opacity-60"
                 >
-                  Send Message &amp; Start Scan
+                  {loading ? 'Sending…' : 'Send Message & Start Scan'}
                 </button>
+
+                {error && (
+                  <p className="text-center text-sm text-red-500">{error}</p>
+                )}
 
                 <p className="flex items-center justify-center gap-2 text-xs text-slate-500">
                   <Lock aria-hidden="true" className="size-3.5" />
