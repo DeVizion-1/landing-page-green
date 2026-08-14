@@ -1,0 +1,136 @@
+@import 'tailwindcss';
+@import 'shadcn/tailwind.css';
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-mono-brand), ui-monospace, monospace;
+
+  --color-brand: var(--brand);
+  --color-brand-strong: var(--brand-strong);
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-slate: var(--brand-slate);
+
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+
+  --animate-grid-drift: grid-drift 18s linear infinite;
+}
+
+/*
+  Drifts exactly one 64px grid tile, so the loop point is invisible. Animating
+  transform keeps this on the compositor: no layout, no repaint, no INP cost.
+*/
+@keyframes grid-drift {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-64px, -64px, 0);
+  }
+}
+
+/*
+  Light design system sampled straight off the wordmark: slate #62717f ink and
+  #4ef371 green. Authored in OKLCH so the accent reads evenly on every surface.
+*/
+:root {
+  color-scheme: light;
+
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.208 0.042 265.755); /* slate-900 */
+
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.208 0.042 265.755);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.208 0.042 265.755);
+
+  /* CTA fill uses the logo green; its foreground stays near-black for contrast. */
+  --primary: oklch(0.868 0.219 148.5);
+  --primary-foreground: oklch(0.208 0.042 265.755);
+
+  --secondary: oklch(0.968 0.007 247.896); /* slate-50 */
+  --secondary-foreground: oklch(0.208 0.042 265.755);
+
+  --muted: oklch(0.968 0.007 247.896);
+  --muted-foreground: oklch(0.446 0.043 257.281); /* slate-600 */
+
+  --accent: oklch(0.968 0.007 247.896);
+  --accent-foreground: oklch(0.208 0.042 265.755);
+
+  --destructive: oklch(0.577 0.245 27.325);
+
+  --border: oklch(0.929 0.013 255.508); /* slate-200 */
+  --input: oklch(0.869 0.022 252.894); /* slate-300 */
+  --ring: oklch(0.6 0.15 150 / 45%);
+
+  --brand: oklch(0.868 0.219 148.5); /* logo green  #4ef371 */
+  --brand-strong: oklch(0.795 0.212 149); /* pressed / hover fill */
+  --brand-ink: oklch(0.6 0.15 150); /* legible green for icons + small marks */
+  --brand-soft: oklch(0.868 0.219 148.5 / 16%);
+  --brand-slate: oklch(0.522 0.029 252); /* logo slate #62717f */
+
+  --radius: 0.75rem;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: var(--brand);
+    color: var(--foreground);
+  }
+
+  /* Anchor navigation only; no scroll-driven or entrance animation anywhere. */
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+}
+
+@utility hairline-grid {
+  /*
+    Static two-line gradient grid. Pure CSS, no image request and nothing to
+    repaint on scroll, so it stays free against LCP and CLS.
+  */
+  background-image:
+    linear-gradient(to right, oklch(0.868 0.219 148.5 / 45%) 1px, transparent 1px),
+    linear-gradient(to bottom, oklch(0.868 0.219 148.5 / 45%) 1px, transparent 1px);
+  background-size: 64px 64px;
+}

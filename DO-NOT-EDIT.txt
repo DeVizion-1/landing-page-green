@@ -1,0 +1,8 @@
+This is a frozen backup of the Devizion landing page.
+
+Copied on: 13 August 2026
+Source:    Desktop\companylandpage\devizion
+
+Do not edit this folder.
+All new design work happens in:
+  Desktop\companylandpage\devizion
