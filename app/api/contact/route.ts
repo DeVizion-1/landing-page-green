@@ -238,37 +238,84 @@ ${cardHeader()}
 }
 
 export async function POST(req: NextRequest) {
-  const { name, website, email, message } = await req.json()
+  try {
+    let body: unknown
+    try {
+      body = await req.json()
+    } catch {
+      return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 })
+    }
 
-  if (!name || !website || !email) {
-    return NextResponse.json({ error: 'Missing required fields' }, { status: 400 })
+    const { name, website, email, message } = (body ?? {}) as {
+      name?: string
+      website?: string
+      email?: string
+      message?: string
+    }
+
+    if (!name || !website || !email) {
+      return NextResponse.json({ error: 'Missing required fields' }, { status: 400 })
+    }
+
+    const smtpUser = process.env.SMTP_USER
+    const smtpPass = process.env.SMTP_PASS
+
+    if (!smtpUser || !smtpPass) {
+      console.error('[contact] Missing SMTP_USER or SMTP_PASS environment variables')
+      return NextResponse.json(
+        { error: 'Email service is not configured. Missing SMTP credentials.' },
+        { status: 500 },
+      )
+    }
+
+    // PrivateEmail: prefer 465/SSL (587/STARTTLS can be flaky on serverless).
+    const transporter = nodemailer.createTransport({
+      host: 'mail.privateemail.com',
+      port: 465,
+      secure: true,
+      auth: {
+        user: smtpUser,
+        pass: smtpPass,
+      },
+    })
+
+    // Team notification first — never lose a lead if auto-reply fails.
+    try {
+      await transporter.sendMail({
+        from: `"Devizion Website" <${smtpUser}>`,
+        to: smtpUser,
+        replyTo: email,
+        subject: `New lead: ${name} — ${website}`,
+        html: teamNotifyHtml(name, email, website, message ?? ''),
+      })
+    } catch (err) {
+      console.error('[contact] Team notification failed:', err)
+      const detail = err instanceof Error ? err.message : 'SMTP send failed'
+      return NextResponse.json(
+        { error: `Failed to send notification email: ${detail}` },
+        { status: 500 },
+      )
+    }
+
+    try {
+      await transporter.sendMail({
+        from: `"Devizion" <${smtpUser}>`,
+        to: email,
+        subject: `Thanks ${name} — your free security scan is on the way`,
+        html: autoReplyHtml(name, website),
+      })
+    } catch (err) {
+      // Lead already delivered to the team; do not fail the form.
+      console.error('[contact] Auto-reply failed (form still succeeds):', err)
+    }
+
+    return NextResponse.json({ ok: true })
+  } catch (err) {
+    console.error('[contact] Unexpected error:', err)
+    const detail = err instanceof Error ? err.message : 'Unknown error'
+    return NextResponse.json(
+      { error: `Contact form failed: ${detail}` },
+      { status: 500 },
+    )
   }
-
-  const transporter = nodemailer.createTransport({
-    host: 'mail.privateemail.com',
-    port: 587,
-    secure: false,
-    auth: {
-      user: process.env.SMTP_USER,
-      pass: process.env.SMTP_PASS,
-    },
-  })
-
-  await Promise.all([
-    transporter.sendMail({
-      from: `"Devizion Website" <${process.env.SMTP_USER}>`,
-      to: process.env.SMTP_USER,
-      replyTo: email,
-      subject: `New lead: ${name} — ${website}`,
-      html: teamNotifyHtml(name, email, website, message),
-    }),
-    transporter.sendMail({
-      from: `"Devizion" <${process.env.SMTP_USER}>`,
-      to: email,
-      subject: `Thanks ${name} — your free security scan is on the way`,
-      html: autoReplyHtml(name, website),
-    }),
-  ])
-
-  return NextResponse.json({ ok: true })
 }

@@ -33,10 +33,25 @@ export function ContactSection() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data),
       })
-      if (!res.ok) throw new Error('Failed')
+      let payload: { error?: string; ok?: boolean } | null = null
+      try {
+        payload = await res.json()
+      } catch {
+        payload = null
+      }
+      if (!res.ok) {
+        const apiError = payload?.error?.trim()
+        setError(
+          apiError ||
+            'Something went wrong. Please try again or email us directly.',
+        )
+        return
+      }
       setSubmitted(true)
     } catch {
-      setError('Something went wrong. Please try again or email us directly.')
+      setError(
+        'Could not reach the server. Check your connection or email us directly.',
+      )
     } finally {
       setLoading(false)
     }
