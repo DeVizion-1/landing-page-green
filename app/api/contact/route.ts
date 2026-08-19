@@ -14,7 +14,7 @@ const MUTED   = '#64748b' // slate-500 — eyebrow + footer
 const GREEN   = '#4ef371' // brand     — CTA fill
 const GREEN_I = '#0a9d55' // brand-ink — legible green for small marks
 
-const SITE = 'https://devizion-safe.vercel.app'
+const SITE = 'https://devizion.co'
 const LOGO = `${SITE}/devizion-logo-email.png`
 
 const FONT =
@@ -102,9 +102,9 @@ function eyebrow(label: string) {
 /* ─────────── Auto-reply to the visitor ─────────── */
 function autoReplyHtml(name: string, website: string) {
   const steps = [
-    'We run a full security scan across your site',
-    'We write up the findings in plain language',
-    'You get the report back — free, no strings attached',
+    'Our team runs a full scan across performance, mobile usability, and security.',
+    'We prepare a concise report with clear findings and business impact.',
+    'You receive practical, prioritized fixes you can implement immediately.',
   ]
 
   const stepRows = steps
@@ -131,13 +131,18 @@ ${cardHeader()}
     ${eyebrow('Free quick security scan')}
 
     <h1 style="margin:18px 0 0;font-family:${FONT};font-size:29px;line-height:1.25;font-weight:700;color:${INK};letter-spacing:-0.5px;">
-      Thanks, ${esc(name)}. We&rsquo;re on it<span style="color:${GREEN_I};">.</span>
+      Thank you, ${esc(name)}. Your request is confirmed<span style="color:${GREEN_I};">.</span>
     </h1>
 
     <p style="margin:18px 0 0;font-family:${FONT};font-size:16px;line-height:1.7;color:${BODY};">
-      We&rsquo;ve got your request and our team is queuing up a scan of
+      We have received your request and queued a scan for
       <a href="${esc(website)}" style="color:${GREEN_I};text-decoration:none;font-weight:600;">${esc(website)}</a>.
-      Expect your findings within <strong style="color:${INK};font-weight:600;">one business day</strong>.
+      You can expect your report within <strong style="color:${INK};font-weight:600;">one business day</strong>.
+    </p>
+
+    <p style="margin:14px 0 0;font-family:${FONT};font-size:15px;line-height:1.7;color:${BODY};">
+      After we send your report, we will arrange a short meeting to discuss the findings,
+      answer your questions, and recommend the best next steps for your business.
     </p>
 
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:30px 0 0;">
@@ -157,7 +162,7 @@ ${cardHeader()}
       <tr>
         <td bgcolor="${GREEN}" style="background:${GREEN};border-radius:10px;">
           <a href="${SITE}" style="display:inline-block;padding:15px 34px;font-family:${FONT};font-size:15px;font-weight:600;color:${INK};text-decoration:none;">
-            Explore our services
+            Visit Devizion
           </a>
         </td>
       </tr>
@@ -166,7 +171,8 @@ ${cardHeader()}
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:36px 0 0;">
       <tr>
         <td style="border-top:1px solid ${BORDER};padding-top:24px;font-family:${FONT};font-size:14px;line-height:1.65;color:${MUTED};">
-          Something urgent or want to add detail? Just reply to this email &mdash; it comes straight to our team.
+          If anything is urgent or you would like us to focus on a specific issue,
+          simply reply to this email and we will include it in the report and meeting agenda.
         </td>
       </tr>
     </table>
@@ -177,7 +183,7 @@ ${cardHeader()}
 </tr>`
 
   return shell(
-    `Thanks ${name} — your free security scan is queued. Findings within one business day.`,
+    `Thanks ${name} - your scan is confirmed and we will schedule a review meeting.`,
     inner,
   )
 }
@@ -301,7 +307,7 @@ export async function POST(req: NextRequest) {
       await transporter.sendMail({
         from: `"Devizion" <${smtpUser}>`,
         to: email,
-        subject: `Thanks ${name} — your free security scan is on the way`,
+        subject: `Scan confirmed - we will schedule a meeting to discuss your report`,
         html: autoReplyHtml(name, website),
       })
     } catch (err) {

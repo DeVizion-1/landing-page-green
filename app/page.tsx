@@ -1,9 +1,13 @@
-import { AdvantageSection } from '@/components/advantage-section'
-import { ContactSection } from '@/components/contact-section'
+import { FinalCtaSection } from '@/components/final-cta-section'
 import { HeroSection } from '@/components/hero-section'
+import { HowItWorksSection } from '@/components/how-it-works-section'
+import { ProblemSection } from '@/components/problem-section'
+import { ScanOfferSection } from '@/components/scan-offer-section'
 import { ServicesSection } from '@/components/services-section'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
+import { StickyCta } from '@/components/sticky-cta'
+import { TrustSection } from '@/components/trust-section'
 
 export default function Page() {
   return (
@@ -11,11 +15,15 @@ export default function Page() {
       <SiteHeader />
       <main>
         <HeroSection />
+        <ProblemSection />
+        <ScanOfferSection />
+        <HowItWorksSection />
         <ServicesSection />
-        <AdvantageSection />
-        <ContactSection />
+        <TrustSection />
+        <FinalCtaSection />
       </main>
       <SiteFooter />
+      <StickyCta />
     </div>
   )
 }

@@ -17,21 +17,21 @@ const jetbrainsMono = JetBrains_Mono({
 })
 
 export const metadata: Metadata = {
-  title: 'Devizion — Security Audits, Website Fix-Ups & Mobile MVPs',
+  title: 'Free Website Security Scan | Find Issues in 24 Hours — Devizion',
   description:
-    'We build solid foundations, fix real problems, and ship fast. Free quick security scan for your website — clean, organized, and focused on revenue.',
+    'Is your website slow, broken, or unsafe? Get a free 1-page security and speed report in 24 hours. No cost, no obligation. Trusted by 40+ local businesses.',
   applicationName: 'Devizion',
   keywords: [
+    'free website security scan',
     'website security audit',
-    'vulnerability fixes',
-    'SEO enhancement',
-    'mobile app MVP',
-    'website health check',
+    'website speed test',
+    'mobile friendly check',
+    'small business website fixes',
   ],
   openGraph: {
-    title: 'Devizion — Execute first. Refine later.',
+    title: 'Free Website Security Scan — Results in 24 Hours',
     description:
-      'Security audits, website health fix-ups, feature additions, and mobile MVPs. Start with a free quick security scan.',
+      'We check your speed, your phone view, and your security gaps, then show you exactly what to fix. Free 1-page report.',
     siteName: 'Devizion',
     type: 'website',
   },
